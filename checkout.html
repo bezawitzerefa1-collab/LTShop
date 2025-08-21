@@ -1,0 +1,32 @@
+<!doctype html><html><body>
+<h3>Kid Store — Checkout</h3>
+<div id="summary">Loading...</div>
+<button id="pay">Pay with Chapa</button>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand(); // full height
+// TODO: fetch order summary for this user; e.g., pass ?uid=... above
+const url = new URL(location.href);
+const uid = url.searchParams.get('uid');
+
+let orderId;
+
+// Demo: you would POST to your server to build an order from cart
+async function buildOrder() {
+  const res = await fetch('/api/build-order', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ uid })});
+  const data = await res.json(); // { order_id, items, total_etb }
+  orderId = data.order_id;
+  document.getElementById('summary').innerText = `Total: ETB ${data.total_etb}`;
+}
+buildOrder();
+
+document.getElementById('pay').onclick = async () => {
+  const res = await fetch('/api/pay', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ order_id: orderId })});
+  const data = await res.json();
+  // Open Chapa checkout inside the same WebView:
+  location.href = data?.data?.checkout_url;
+};
+</script>
+</body></html>

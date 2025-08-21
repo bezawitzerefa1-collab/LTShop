@@ -1,0 +1,10 @@
+<!doctype html><html><body>
+<h3>Thanks! Confirming your payment…</h3>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const tg = window.Telegram.WebApp;
+const tx_ref = new URL(location.href).searchParams.get('tx_ref');
+if (tx_ref) tg.sendData(`payment_done:${tx_ref}`); // bot receives a service message
+// You can also show a success state while webhook verification happens server-side.
+</script>
+</body></html>
